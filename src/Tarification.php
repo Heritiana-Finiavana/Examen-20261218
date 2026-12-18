@@ -108,7 +108,7 @@ final class Tarification
         return 2000 * $adultesTaxables * $nuitsTaxables;
     }
 
-    
+
     public static function calculerAcompte(int $net, string $arrivee, string $jour): int
     {
         if ($net <= 0) {
@@ -133,9 +133,7 @@ final class Tarification
 
         return min($net, $acompte);
     }
-}
-class Tarification
-{
+
     public static function saison(string $nuit): string
     {
         $mmjj = substr($nuit, 5, 5);

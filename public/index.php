@@ -73,6 +73,12 @@ function verificationDisponibilite(PDO $db, array $demande): array
     return [];
 }
 
+
+function formaterAr(int $montant): string
+{
+    return number_format($montant, 0, ',', ' ') . ' Ar';
+}
+
 function traiterDevis(): void
 {
     $saisie = demande();
@@ -129,23 +135,44 @@ function traiterDevis(): void
         return;
     }
 
+
+
     // 3. Calcul des nuits (R5 + R6)
     $tarifBase = (int) $bungalow['prix_base'];
     $calcul = Tarification::calculerNuits($tarifBase, $saisie['arrivee'], $saisie['depart']);
+    $nbNuits = count($calcul['nuits']);
+    $sousTotal = (int) $calcul['sous_total'];
+    $aHauteSaison = (bool) $calcul['contient_haute_saison'];
 
     $detail = [];
     foreach ($calcul['nuits'] as $n) {
         $we = $n['week_end'] ? ' (week-end)' : '';
         $detail[] = [
             "{$n['date']} - {$n['saison']}{$we}",
-            number_format($n['prix'], 0, ',', ' ') . ' Ar',
+            formaterAr((int) $n['prix']),
         ];
     }
 
+    // 4. Remises, taxe et acompte (R8–R12)
+    $sejoursTermines = Tarification::compterSejoursTermines($db, $saisie['email'], $jour);
+    $remise = Tarification::calculerRemise($sousTotal, $nbNuits, $sejoursTermines, $aHauteSaison);
+    $net = max(0, $sousTotal - $remise['montant']);
+    $taxe = Tarification::calculerTaxe($nbNuits, $saisie['adultes']);
+    $acompte = Tarification::calculerAcompte($net, $saisie['arrivee'], $jour);
+    $total = $net + $taxe;
+    $reste = $total - $acompte;
+
     $lignes = [
         ['Bungalow', $bungalow['nom']],
-        ['Nombre de nuits', (string) count($calcul['nuits'])],
-        ['Sous-total', number_format($calcul['sous_total'], 0, ',', ' ') . ' Ar'],
+        ['Nombre de nuits', (string) $nbNuits],
+        ['Séjours terminés (client)', (string) $sejoursTermines],
+        ['Sous-total hébergement', formaterAr($sousTotal)],
+        ['Remise (' . $remise['type'] . ')', '-' . formaterAr($remise['montant'])],
+        ['Net hébergement', formaterAr($net)],
+        ['Taxe de séjour (R11)', formaterAr($taxe)],
+        ['Total à payer', formaterAr($total)],
+        ['Acompte à verser (R12)', formaterAr($acompte)],
+        ['Reste à payer sur place', formaterAr($reste)],
     ];
 
     page([
@@ -158,7 +185,7 @@ function traiterDevis(): void
         ],
         'message' => [
             'type' => 'ok',
-            'texte' => 'Demande acceptable (validation R1–R4, R7 et disponibilité R2 OK).',
+            'texte' => 'Devis calculé avec succès (R1–R12).',
         ],
     ]);
 }
