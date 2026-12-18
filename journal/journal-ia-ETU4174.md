@@ -28,10 +28,13 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 ## Bilan personnel (trois à cinq lignes)
 
 1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
+   L'IA a utilisé le nom de colonne tarif_base au lieu de prix_base dans public/index.php (et le placeholder :annule_le au lieu de :annulee_le dans Annulation.php). Je l'ai repéré lors des tests curl sur POST /devis (le Sous-total ne s'affichait pas / valait 0 Ar) et avec l'erreur PDOException: General error: 25 column index out of range sur POST /annuler/5, puis en vérifiant le schema.sql
 2. Une chose comprise grâce à elle :
+   Le fait que dans le barème d'annulation (R13–R14), seule la nuit d'arrivée détermine le doublement des seuils en haute saison, et pourquoi on utilise une suppression logique (UPDATE statut = 'ANNULEE') plutôt qu'un DELETE pour conserver la traçabilité comptable (pénalité, remboursement, date d'annulation)
 3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+   R1, R3, R4, R5, R6, R7, R13, R14
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [x] Je peux expliquer l'ensemble du code livré.
