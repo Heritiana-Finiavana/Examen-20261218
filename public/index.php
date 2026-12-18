@@ -1,10 +1,13 @@
 <?php
+
 declare(strict_types=1);
 
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Disponibilite;
+use PDO;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -50,11 +53,66 @@ function jourDuFormulaire(): string
     return $jour !== '' ? $jour : date('Y-m-d');
 }
 
-Flight::route('GET /', fn () => page());
+Flight::route('GET /', fn() => page());
+
+
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
+
+
+
+//   POST /devis          calcule et affiche le devis, ou les refus
+function verificationDisponibilite(PDO $db, array $demande): array
+{
+
+    $libre = Disponibilite::estDisponible(
+        $db,
+        $demande['id_bungalow'],
+        $demande['arrivee'],
+        $demande['depart']
+    );
+
+    if (!$libre) {
+        return ['Le bungalow n\'est pas disponible pour ces dates.'];
+    }
+
+    return [];
+}
+
+Flight::route('POST /devis', function () {
+    $d = demande();
+    $db = Base::ouvrir();
+
+    $erreurs = verificationDisponibilite($db, $d);
+
+    if (!empty($erreurs)) {
+        page([
+            'saisie' => $d,
+            'resultat' => [
+                'erreurs' => $erreurs,
+                'lignes' => [],
+                'detail' => [],
+                'reservable' => false,
+            ],
+        ]);
+        return;
+    }
+
+    page([
+        'saisie' => $d,
+        'resultat' => [
+            'erreurs' => [],
+            'lignes' => [],
+            'detail' => [],
+            'reservable' => true,
+        ],
+        'message' => [
+            'type' => 'ok',
+            'texte' => 'Demande acceptable (disponibilité vérifiée).',
+        ],
+    ]);
+});
 
 Flight::start();
