@@ -21,7 +21,7 @@ final class Tarification
     public static function compterSejoursTermines(PDO $db, string $email, string $jour): int
     {
 
-        $emailNettoye = strtolower($email);
+        $emailNettoye = strtolower(trim($email));
 
         if ($emailNettoye === '') {
             return 0;
@@ -30,7 +30,7 @@ final class Tarification
         $sql = '
             SELECT COUNT(*)
             FROM reservation
-            WHERE LOWER(email) = :email
+            WHERE LOWER(TRIM(email)) = :email
               AND depart <= :jour
               AND statut = \'CONFIRMEE\'
         ';
