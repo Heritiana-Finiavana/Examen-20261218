@@ -5,11 +5,12 @@
 
 ## Répartition du travail
 
+
 | Niveau | Personne A                            | Personne B                                          |
-| ------ | ------------------------------------- | --------------------------------------------------- |
+| -------- | --------------------------------------- | ----------------------------------------------------- |
 | 1      | Validation de la Demande (R1, R3, R4) | Verification de la disponibilite d'un bungalow (R2) |
-| 2      | Tarification sur les saisons (R5)     |                                                     |
-| 3      |                                       |                                                     |
+| 2      | Tarification sur les saisons (R5)     | Remises, taxe, acompte (R8 à R12)                  |
+| 3      | Annulation (R13, R14)                 | Réservation sûre (R9, R15)                        |
 
 ## Architecture choisie
 
@@ -17,15 +18,17 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Cas limites repérés (au moins 5)
 
-| N°  | Exigence | Cas limite | Décision prise | Comment vérifié |
-| --- | -------- | ---------- | -------------- | --------------- |
-| 1   |          |            |                |                 |
+
+| N° | Exigence | Cas limite | Décision prise | Comment vérifié |
+| ----- | ---------- | ------------ | ----------------- | ------------------- |
+| 1   |          |            |                 |                   |
 
 ## Table de décision de l'annulation
 
+
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
-| --------------------- | ----------------- | ------------ |
-|                       |                   |              |
+| ------------------------ | ------------------- | -------------- |
+|                        |                   |              |
 
 ## Réponses aux questions
 
@@ -57,8 +60,8 @@ Arrivée le 15 juillet 2027 (haute saison, 150 %) : seuils doublés. À 13 jours
 **Question 6.** Pourquoi supprimer la ligne (`DELETE`) serait une erreur pour la gérante ? Citez deux informations perdues.
 
 - Supprimer physiquement la ligne (DELETE) ferait perdre la traçabilité comptable et historique de la réservation, ce qui rendrait impossible le suivi financier et la justification en cas de litige.
-
 - Deux informations perdues :
+
   - La pénalité retenue (penalite) et/ou le remboursement effectué (remboursement).
   - La date d'annulation (annulee_le) — ou le montant de l'acompte initialement versé (verse) et l'historique de la réservation (client, dates prévues, montant net).
 
@@ -80,3 +83,6 @@ Arrivée le 15 juillet 2027 (haute saison, 150 %) : seuils doublés. À 13 jours
 ## Bogue le plus instructif
 
 Cinq lignes : le symptôme, la cause, la correction.
+
+
+Dossier capture d'ecran : /capture-ecran
