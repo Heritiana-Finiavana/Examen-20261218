@@ -15,11 +15,11 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 ## Journal
 
-| N°  | Date et heure                 | Niveau | Tâche réalisée                                             | Hash du commit | Jeu d'essai vérifié                                                                                                | Remarque |
-| --- | ----------------------------- | ------ | ---------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------ | -------- |
-| 1   | _(Validation R1)_ 18/12 11:49 | 1      | Contrôle de date (R1)                                      | `2f592ca`      | Date arrivee 16/18 (refus), Date arrivee 19/12 et date depart 18/12 (refus)                                        |          |
-| 2   | _(Validation R3)_ 18/12 11:57 | 1      | Contrôle de capacité (R3)                                  | `1d5d9c8`      | Sur le bungalow Ylang 2 places, nombre adulte = 1 et enfants = 3 (refus), nombre adultes = 2 et enfant = 1 (refus) |          |
-| 3   | _(Validation R4)_ 18/12 12:05 | 1      | Contrôle de nombre de nuit et presence au moins une adulte |                | Nombre d'adulte = 0 (refus), Date arrivee 18/12/2026 et date depart 21/01/2026 (refus)                             |          |
+| N°  | Date et heure | Niveau | Tâche réalisée                                                  | Hash du commit | Jeu d'essai vérifié                                                                                                | Remarque |
+| --- | ------------- | ------ | --------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------ | -------- |
+| 1   | 18/12 11:49   | 1      | Contrôle de date (R1)                                           | `2f592ca`      | Date arrivee 16/18 (refus), Date arrivee 19/12 et date depart 18/12 (refus)                                        |          |
+| 2   | 18/12 11:57   | 1      | Contrôle de capacité (R3)                                       | `1d5d9c8`      | Sur le bungalow Ylang 2 places, nombre adulte = 1 et enfants = 3 (refus), nombre adultes = 2 et enfant = 1 (refus) |          |
+| 3   | 18/12 12:05   | 1      | Contrôle de nombre de nuit et presence au moins une adulte (R4) | `cd68b05`      | Nombre d'adulte = 0 (refus), Date arrivee 18/12/2026 et date depart 21/01/2026 (refus)                             |          |
 
 ## Relectures croisées
 
