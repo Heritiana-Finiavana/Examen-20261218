@@ -21,7 +21,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 0   | _(exemple)_ 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes                                     | Modifiée                              | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4           | `a1b2c3d`      |
 | 1   | 13h32             | Gemini, Hydrogen      | Ligne de commande pour tester la tarification des saisons                       |                                       |                                                  |                                             |                |
 | 2   | 13h34             | Gemini, Hydrogen      | Ligne de commande pour tester la majoration des week-ends et le prix d'une nuit |                                       |                                                  |                                             |                |
-| 3   |                   |                       |                                                                                 |                                       |                                                  |                                             |                |
+| 3   | 13h44             | Gemini, Hydrogen      | Ligne de commande pour tester la validation des sejours minimales               |                                       |                                                  |                                             |                |
 
 ## Bilan personnel (trois à cinq lignes)
 

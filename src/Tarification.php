@@ -56,4 +56,37 @@ class Tarification
 
         return intdiv($tarifBase * $saison * $weekEnd + 5000, 10000);
     }
+
+    public static function sejourMinimal(string $arrivee, string $depart): int
+    {
+        $minimum = 1;
+
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $mmjj = substr($nuit, 5, 5);
+
+            // Noël / Nouvel An : 24 décembre au 1er janvier inclus -> 5 nuits min (on s'arrête tout de suite)
+            if ($mmjj >= '12-24' || $mmjj === '01-01') {
+                return 5;
+            }
+
+            // Haute saison -> 3 nuits min
+            if (self::saison($nuit) === 'haute') {
+                $minimum = 3;
+            }
+        }
+
+        return $minimum;
+    }
+
+    public static function validerR7(string $arrivee, string $depart): ?string
+    {
+        $nuits = Dates::ecartJours($arrivee, $depart);
+        $minimum = self::sejourMinimal($arrivee, $depart);
+
+        if ($nuits < $minimum) {
+            return "Séjour trop court : {$minimum} nuit(s) minimum exigée(s) pour cette période ({$nuits} demandée(s)).";
+        }
+
+        return null;
+    }
 }
