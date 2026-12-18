@@ -411,14 +411,6 @@ function traiterReservation(): void
     ]);
 }
 
-
-
-
-Flight::route('POST /devis', 'traiterDevis');
-
-Flight::route('POST /reserver', 'traiterReservation');
-
-Flight::start();
 function traiterAnnulation(string $id): void
 {
     $jour = jourDuFormulaire();
@@ -433,6 +425,13 @@ function traiterAnnulation(string $id): void
         ],
     ]);
 }
+
+
+
+Flight::route('POST /devis', 'traiterDevis');
+
+Flight::route('POST /reserver', 'traiterReservation');
+
 
 Flight::route('POST /annuler/@id', 'traiterAnnulation');
 
