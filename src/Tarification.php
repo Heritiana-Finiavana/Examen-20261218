@@ -3,6 +3,8 @@
 namespace Bungalows;
 
 use PDO;
+use DateTimeImmutable;
+use DateTimeZone;
 
 final class Tarification
 {
@@ -104,5 +106,31 @@ final class Tarification
         }
 
         return 2000 * $adultesTaxables * $nuitsTaxables;
+    }
+
+    
+    public static function calculerAcompte(int $net, string $arrivee, string $jour): int
+    {
+        if ($net <= 0) {
+            return 0;
+        }
+
+        $utc = new DateTimeZone('UTC');
+        $dJour = DateTimeImmutable::createFromFormat('!Y-m-d', $jour, $utc);
+        $dArrivee = DateTimeImmutable::createFromFormat('!Y-m-d', $arrivee, $utc);
+
+        if ($dJour === false || $dArrivee === false) {
+            return $net;
+        }
+
+        $joursAvantArrivee = intdiv($dArrivee->getTimestamp() - $dJour->getTimestamp(), 86400);
+
+        if ($joursAvantArrivee < 7) {
+            return $net;
+        }
+
+        $acompte = intdiv($net * 30 + 99999, 100000) * 1000;
+
+        return min($net, $acompte);
     }
 }
