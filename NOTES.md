@@ -5,11 +5,11 @@
 
 ## Répartition du travail
 
-| Niveau | Personne A                        | Personne B |
-| ------ | --------------------------------- | ---------- |
-| 1      | Validation de la Demande (R1, R3) |            |
-| 2      |                                   |            |
-| 3      |                                   |            |
+| Niveau | Personne A                            | Personne B |
+| ------ | ------------------------------------- | ---------- |
+| 1      | Validation de la Demande (R1, R3, R4) |            |
+| 2      |                                       |            |
+| 3      |                                       |            |
 
 ## Architecture choisie
 
