@@ -29,11 +29,11 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
 
-| Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
-| ------ | --------- | ------------------------ | ------------------- |
-| 1      | `e313735` |                          |                     |
-| 2      |           |                          |                     |
-| 3      |           |                          |                     |
+| Niveau | Hash relu                                                    | Remarque faite à l'autre | Suite donnée (hash) |
+| ------ | ------------------------------------------------------------ | ------------------------ | ------------------- |
+| 1      | `e313735`                                                    |                          |                     |
+| 2      | `b057bd3`,`35678fb `,`12d5b98`,`f713799`,`a778bed`,`e3875e9` |                          |                     |
+| 3      |                                                              |                          |                     |
 
 ## Étiquettes de fin de niveau posées par moi
 
