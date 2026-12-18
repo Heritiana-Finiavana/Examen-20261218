@@ -173,10 +173,10 @@ Avant de coder, complétez ce tableau à la main :
 
 | Période 1       | Période 2       | Chevauchement ? |
 | ------------------ | ------------------ | ----------------- |
-| 10 → 14 janvier | 14 → 16 janvier |                 |
-| 10 → 14 janvier | 13 → 15 janvier |                 |
-| 10 → 20 janvier | 12 → 13 janvier |                 |
-| 10 → 12 janvier | 10 → 12 janvier |                 |
+| 10 → 14 janvier | 14 → 16 janvier | non             |
+| 10 → 14 janvier | 13 → 15 janvier | oui             |
+| 10 → 20 janvier | 12 → 13 janvier | oui             |
+| 10 → 12 janvier | 10 → 12 janvier | oui             |
 
 **Question 1.** Quelle condition unique, avec deux comparaisons, couvre les quatre cas ? Un dessin de deux segments sur une droite aide beaucoup.
 
@@ -248,7 +248,13 @@ Date du jour simulée : **2026-12-18**, sauf indication. Les clients inconnus (a
 
 **Question 3.** Dans l'exemple C, la remise de fidélité est écartée. Dans l'exemple E, elle n'existe pas du tout. Expliquez la différence entre « non cumulable » (R10) et « non applicable » (R9).
 
+**Non applicable (R9 - exemple E) :** la remise de fidélité n'est pas accordée des le depart parce qu'une condition d'éligibilité n'est pas remplie(ici, le séjour inclut au moins une nuit en haute saison). Même si le client n'avait aucune autre remise, son taux de fidélité serait de 0 (pourcentageFidelite retourne 0)
+
+**Non cumulable (R10 - exemple C) :** les deux remises existent et sont toutes les deux valides (longue durée de 10% pour 7 nuits et fidélité de **8 %** pour faly@exemple.mg), mais la règle interdit de les additionner (pas de 18 %). On les compare et on ne retient que la plus avantageuse (ici  **10 %** , la fidélité est donc simplement écartée au profit de la longue durée)
+
 **Question 4.** Dans l'exemple F, la taxe est de 28 000 Ar pour 14 nuits. Pourquoi ?
+
+D'après la règle  **R11** , la taxe de séjour est de  2 000 Ar par adulte et par nuit , mais elle ne s'applique qu'aux 7 premières nuits
 
 ---
 
