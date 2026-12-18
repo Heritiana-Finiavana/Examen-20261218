@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 // Lancer : php -S localhost:8000 -t public   (depuis le dossier du projet)
 require __DIR__ . '/../vendor/autoload.php';
+Flight::set('flight.handle_errors', false);
 
 use Bungalows\Base;
 use Bungalows\Disponibilite;
-use PDO;
+use Bungalows\Tarification;
 use Bungalows\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -56,8 +57,6 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn() => page());
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
 function verificationDisponibilite(PDO $db, array $demande): array
 {
     $libre = Disponibilite::estDisponible(
@@ -97,7 +96,7 @@ function traiterDevis(): void
         return;
     }
 
-    // R1, R3, R4
+    // 1. Validation de base : R1, R3, R4
     $erreurs = Validation::validerDemande(
         $saisie['arrivee'],
         $saisie['depart'],
@@ -107,8 +106,13 @@ function traiterDevis(): void
         $jour
     );
 
-    // R2
+    // 2. R7 (séjour minimal) et R2 (disponibilité) uniquement si la demande est valide
     if (empty($erreurs)) {
+        $erreurR7 = Tarification::validerR7($saisie['arrivee'], $saisie['depart']);
+        if ($erreurR7 !== null) {
+            $erreurs[] = $erreurR7;
+        }
+
         $erreurs = array_merge($erreurs, verificationDisponibilite($db, $saisie));
     }
 
@@ -125,22 +129,40 @@ function traiterDevis(): void
         return;
     }
 
+    // 3. Calcul des nuits (R5 + R6)
+    $tarifBase = (int) $bungalow['prix_base'];
+    $calcul = Tarification::calculerNuits($tarifBase, $saisie['arrivee'], $saisie['depart']);
+
+    $detail = [];
+    foreach ($calcul['nuits'] as $n) {
+        $we = $n['week_end'] ? ' (week-end)' : '';
+        $detail[] = [
+            "{$n['date']} - {$n['saison']}{$we}",
+            number_format($n['prix'], 0, ',', ' ') . ' Ar',
+        ];
+    }
+
+    $lignes = [
+        ['Bungalow', $bungalow['nom']],
+        ['Nombre de nuits', (string) count($calcul['nuits'])],
+        ['Sous-total', number_format($calcul['sous_total'], 0, ',', ' ') . ' Ar'],
+    ];
+
     page([
         'saisie' => $saisie,
         'resultat' => [
             'erreurs' => [],
-            'lignes' => [],
-            'detail' => [],
+            'lignes' => $lignes,
+            'detail' => $detail,
             'reservable' => true,
         ],
         'message' => [
             'type' => 'ok',
-            'texte' => 'Demande acceptable (validation R1–R4 et disponibilité R2 OK).',
+            'texte' => 'Demande acceptable (validation R1–R4, R7 et disponibilité R2 OK).',
         ],
     ]);
 }
 
 Flight::route('POST /devis', 'traiterDevis');
-
 
 Flight::start();
