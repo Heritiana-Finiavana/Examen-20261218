@@ -37,4 +37,23 @@ class Tarification
             default => 100,
         };
     }
+
+    public static function estWeekEnd(string $nuit): bool
+    {
+        $jourSemaine = (int) Dates::lire($nuit)->format('N');
+        return $jourSemaine === 5 || $jourSemaine === 6;
+    }
+
+    public static function coefficientWeekEnd(string $nuit): int
+    {
+        return self::estWeekEnd($nuit) ? 120 : 100;
+    }
+
+    public static function prixNuit(int $tarifBase, string $nuit): int
+    {
+        $saison = self::coefficientSaison($nuit);
+        $weekEnd = self::coefficientWeekEnd($nuit);
+
+        return intdiv($tarifBase * $saison * $weekEnd + 5000, 10000);
+    }
 }
