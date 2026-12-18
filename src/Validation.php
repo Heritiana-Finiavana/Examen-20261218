@@ -16,7 +16,7 @@ class Validation
         if ($erreurFormat !== null) {
             return [$erreurFormat];
         }
-        return array_merge(self::validerR1($arrivee, $depart, $aujourdhui));
+        return array_merge(self::validerR1($arrivee, $depart, $aujourdhui), self::validerR3($adultes, $enfants, $capacite));
     }
 
     public static function validerFormatDates(string $arrivee, string $depart, string $aujourdhui): ?string
@@ -45,5 +45,20 @@ class Validation
         }
 
         return $erreurs;
+    }
+
+    public static function validerR3(int $adultes, int $enfants, int $capacite): array
+    {
+        $enfantsValides = max(0, $enfants);
+        $placesEnfants = intdiv($enfantsValides + 1, 2);
+        $placesRequises = max(0, $adultes) + $placesEnfants;
+
+        if ($placesRequises > $capacite) {
+            return [
+                "Capacité dépassée : {$placesRequises} places requises ({$adultes} adulte(s) et {$enfantsValides} enfant(s)) pour {$capacite} places disponibles.",
+            ];
+        }
+
+        return [];
     }
 }
