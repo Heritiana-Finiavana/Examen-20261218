@@ -16,7 +16,7 @@ class Validation
         if ($erreurFormat !== null) {
             return [$erreurFormat];
         }
-        return array_merge(self::validerR1($arrivee, $depart, $aujourdhui), self::validerR3($adultes, $enfants, $capacite));
+        return array_merge(self::validerR1($arrivee, $depart, $aujourdhui), self::validerR3($adultes, $enfants, $capacite), self::validerR4($arrivee, $depart, $adultes));
     }
 
     public static function validerFormatDates(string $arrivee, string $depart, string $aujourdhui): ?string
@@ -60,5 +60,23 @@ class Validation
         }
 
         return [];
+    }
+
+    public static function validerR4(string $arrivee, string $depart, int $adultes): array
+    {
+        $erreurs = [];
+
+        if ($depart > $arrivee) {
+            $nuits = Dates::ecartJours($arrivee, $depart);
+            if ($nuits > 30) {
+                $erreurs[] = "Un séjour ne peut pas dépasser 30 nuits (actuellement {$nuits} nuits).";
+            }
+        }
+
+        if ($adultes < 1) {
+            $erreurs[] = 'Il faut au moins un adulte pour effectuer une réservation.';
+        }
+
+        return $erreurs;
     }
 }
