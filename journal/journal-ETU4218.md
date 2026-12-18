@@ -16,12 +16,15 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 ## Journal
 
 
-| N° | Date et heure           | Niveau | Tâche réalisée                         | Hash du commit | Jeu d'essai vérifié                                                                           | Remarque                                |
-| ----- | ------------------------- | -------- | ------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| 0   | *(exemple)* 18/12 10h50 | 1      | Contrôle de capacité (R3)               | `a1b2c3d`      | Vanille 2/5 : refus                                                                             | Oubli de l'arrondi supérieur, corrigé |
-| 1   | 18/12 12h15             | 1      | Verification disponibilité d'un bungalow | e313735        | Ylang 14→16/01/27 : refus<br />Ylang 16→18/01/27 : accepté<br />Vanille 02→04/03/27 : refus |                                         |
-| 2   | 18/12 12h34             | 1      | Correction index.php                      | 04a8bc9        |                                                                                                 |                                         |
-| 3   |                         |        |                                           |                |                                                                                                 |                                         |
+| N° | Date et heure           | Niveau | Tâche réalisée                         | Hash du commit | Jeu d'essai vérifié                                                                                                                                                                                                             | Remarque                                |
+| ----- | ------------------------- | -------- | ------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 0   | *(exemple)* 18/12 10h50 | 1      | Contrôle de capacité (R3)               | `a1b2c3d`      | Vanille 2/5 : refus                                                                                                                                                                                                               | Oubli de l'arrondi supérieur, corrigé |
+| 1   | 18/12 12h15             | 1      | Verification disponibilité d'un bungalow | e313735        | Ylang 14→16/01/27 : refus<br />Ylang 16→18/01/27 : accepté<br />Vanille 02→04/03/27 : refus                                                                                                                                   |                                         |
+| 2   | 18/12 12h34             | 1      | Correction index.php                      | 04a8bc9        |                                                                                                                                                                                                                                   |                                         |
+| 3   | 18/12 13h23             | 2      | Ajout systeme de reduction longue durée  | b057bd3        | php -r 'require "vendor/autoload.php"; use Bungalows\Tarification; var_dump(Tarification::pourcentageLongueDuree(6), Tarification::pourcentageLongueDuree(7), Tarification::pourcentageLongueDuree(14));'
+int(0)
+int(10)
+int(15)  |                                         |
 
 ## Relectures croisées
 
