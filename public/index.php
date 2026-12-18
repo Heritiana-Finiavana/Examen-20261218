@@ -58,6 +58,21 @@ Flight::route('GET /', fn() => page());
 
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
+function verificationDisponibilite(PDO $db, array $demande): array
+{
+    $libre = Disponibilite::estDisponible(
+        $db,
+        $demande['id_bungalow'],
+        $demande['arrivee'],
+        $demande['depart']
+    );
+
+    if (!$libre) {
+        return ["Le bungalow n'est pas disponible pour ces dates."];
+    }
+
+    return [];
+}
 
 function traiterDevis(): void
 {
@@ -82,6 +97,7 @@ function traiterDevis(): void
         return;
     }
 
+    // R1, R3, R4
     $erreurs = Validation::validerDemande(
         $saisie['arrivee'],
         $saisie['depart'],
@@ -90,6 +106,11 @@ function traiterDevis(): void
         (int) $bungalow['capacite'],
         $jour
     );
+
+    // R2
+    if (empty($erreurs)) {
+        $erreurs = array_merge($erreurs, verificationDisponibilite($db, $saisie));
+    }
 
     if (!empty($erreurs)) {
         page([
@@ -106,60 +127,6 @@ function traiterDevis(): void
 
     page([
         'saisie' => $saisie,
-        'message' => [
-            'type' => 'ok',
-            'texte' => 'Demande acceptable (validation R1, R3, R4 OK).',
-        ],
-    ]);
-}
-
-Flight::route('POST /devis', 'traiterDevis');
-
-
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
-
-
-
-//   POST /devis          calcule et affiche le devis, ou les refus
-function verificationDisponibilite(PDO $db, array $demande): array
-{
-
-    $libre = Disponibilite::estDisponible(
-        $db,
-        $demande['id_bungalow'],
-        $demande['arrivee'],
-        $demande['depart']
-    );
-
-    if (!$libre) {
-        return ['Le bungalow n\'est pas disponible pour ces dates.'];
-    }
-
-    return [];
-}
-
-Flight::route('POST /devis', function () {
-    $d = demande();
-    $db = Base::ouvrir();
-
-    $erreurs = verificationDisponibilite($db, $d);
-
-    if (!empty($erreurs)) {
-        page([
-            'saisie' => $d,
-            'resultat' => [
-                'erreurs' => $erreurs,
-                'lignes' => [],
-                'detail' => [],
-                'reservable' => false,
-            ],
-        ]);
-        return;
-    }
-
-    page([
-        'saisie' => $d,
         'resultat' => [
             'erreurs' => [],
             'lignes' => [],
@@ -168,9 +135,12 @@ Flight::route('POST /devis', function () {
         ],
         'message' => [
             'type' => 'ok',
-            'texte' => 'Demande acceptable (disponibilité vérifiée).',
+            'texte' => 'Demande acceptable (validation R1–R4 et disponibilité R2 OK).',
         ],
     ]);
-});
+}
+
+Flight::route('POST /devis', 'traiterDevis');
+
 
 Flight::start();
