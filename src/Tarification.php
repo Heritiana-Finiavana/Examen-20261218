@@ -84,4 +84,25 @@ final class Tarification
             'montant' => $total
         ];
     }
+
+    public static function calculerTaxe(int $nbNuits, int $adultes): int
+
+    {
+
+        if ($nbNuits < 0) {
+            $nuitsTaxables = 0;
+        } elseif ($nbNuits > 7) {
+            $nuitsTaxables = 7;
+        } else {
+            $nuitsTaxables = $nbNuits;
+        }
+
+        if ($adultes < 0) {
+            $adultesTaxables = 0;
+        } else {
+            $adultesTaxables = $adultes;
+        }
+
+        return 2000 * $adultesTaxables * $nuitsTaxables;
+    }
 }
