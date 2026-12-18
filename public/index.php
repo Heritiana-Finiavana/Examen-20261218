@@ -191,8 +191,234 @@ function traiterDevis(): void
     ]);
 }
 
+function construireLignesDevis(array $d, ?int $idReservation = null): array
+{
+    $lignes = [];
+    if ($idReservation !== null) {
+        $lignes[] = ['Réservation n°', (string) $idReservation];
+    }
+
+    $lignes[] = ['Bungalow', $d['bungalow']['nom']];
+    $lignes[] = ['Nombre de nuits', (string) $d['nbNuits']];
+    $lignes[] = ['Séjours terminés (client)', (string) $d['sejoursTermines']];
+    $lignes[] = ['Sous-total hébergement', formaterAr($d['sousTotal'])];
+    $lignes[] = ['Remise (' . $d['remise']['type'] . ')', '-' . formaterAr($d['remise']['montant'])];
+    $lignes[] = ['Net hébergement', formaterAr($d['net'])];
+    $lignes[] = ['Taxe de séjour (R11)', formaterAr($d['taxe'])];
+    $lignes[] = ['Total à payer', formaterAr($d['total'])];
+    $lignes[] = [$idReservation !== null ? 'Acompte versé (R12)' : 'Acompte à verser (R12)', formaterAr($d['acompte'])];
+    $lignes[] = ['Reste à payer sur place', formaterAr($d['reste'])];
+
+    return $lignes;
+}
+
+function construireDetailNuits(array $calcul): array
+{
+    $detail = [];
+    foreach ($calcul['nuits'] as $n) {
+        $we = $n['week_end'] ? ' (week-end)' : '';
+        $detail[] = [
+            "{$n['date']} - {$n['saison']}{$we}",
+            formaterAr((int) $n['prix']),
+        ];
+    }
+    return $detail;
+}
+
+
+function verifierDemandeReservation(PDO $db, array $saisie, string $jour, ?array &$bungalow): array
+{
+    $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = :id');
+    $stmt->execute([':id' => $saisie['id_bungalow']]);
+    $trouve = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$trouve) {
+        $bungalow = null;
+        return ['Le bungalow sélectionné est inexistant.'];
+    }
+
+    $bungalow = $trouve;
+
+    // R1, R3, R4
+    $erreurs = Validation::validerDemande(
+        $saisie['arrivee'],
+        $saisie['depart'],
+        $saisie['adultes'],
+        $saisie['enfants'],
+        (int) $bungalow['capacite'],
+        $jour
+    );
+
+    if (!empty($erreurs)) {
+        return $erreurs;
+    }
+
+    // R7 et R2
+    $erreurR7 = Tarification::validerR7($saisie['arrivee'], $saisie['depart']);
+    if ($erreurR7 !== null) {
+        $erreurs[] = $erreurR7;
+    }
+
+    return array_merge($erreurs, verificationDisponibilite($db, $saisie));
+}
+
+/**
+ * Calcule le détail des nuits, remises, taxe et acompte (R5-R12).
+ */
+function calculerMontantsReservation(PDO $db, array $bungalow, array $saisie, string $jour): array
+{
+    $calcul = Tarification::calculerNuits(
+        (int) $bungalow['prix_base'],
+        $saisie['arrivee'],
+        $saisie['depart']
+    );
+    $nbNuits = count($calcul['nuits']);
+    $sousTotal = (int) $calcul['sous_total'];
+    $aHauteSaison = (bool) $calcul['contient_haute_saison'];
+
+    $sejoursTermines = Tarification::compterSejoursTermines($db, $saisie['email'], $jour);
+    $remise = Tarification::calculerRemise($sousTotal, $nbNuits, $sejoursTermines, $aHauteSaison);
+    $net = max(0, $sousTotal - $remise['montant']);
+    $taxe = Tarification::calculerTaxe($nbNuits, $saisie['adultes']);
+    $acompte = Tarification::calculerAcompte($net, $saisie['arrivee'], $jour);
+    $total = $net + $taxe;
+    $reste = $total - $acompte;
+
+    return [
+        'bungalow' => $bungalow,
+        'calcul' => $calcul,
+        'nbNuits' => $nbNuits,
+        'sousTotal' => $sousTotal,
+        'sejoursTermines' => $sejoursTermines,
+        'remise' => $remise,
+        'net' => $net,
+        'taxe' => $taxe,
+        'acompte' => $acompte,
+        'total' => $total,
+        'reste' => $reste,
+    ];
+}
+
+/**
+ * Insère la réservation confirmée avec l'acompte comme somme versée.
+ */
+function insererReservationConfirmee(PDO $db, array $bungalow, array $saisie, array $montants, string $jour): int
+{
+    $ins = $db->prepare('
+        INSERT INTO reservation (
+            id_bungalow, nom_client, email, arrivee, depart,
+            adultes, enfants, statut, net, taxe, verse, cree_le
+        ) VALUES (
+            :id_bungalow, :nom_client, :email, :arrivee, :depart,
+            :adultes, :enfants, \'CONFIRMEE\', :net, :taxe, :verse, :cree_le
+        )
+    ');
+    $ins->execute([
+        ':id_bungalow' => (int) $bungalow['id'],
+        ':nom_client' => $saisie['nom_client'] !== '' ? $saisie['nom_client'] : 'Client',
+        ':email' => $saisie['email'],
+        ':arrivee' => $saisie['arrivee'],
+        ':depart' => $saisie['depart'],
+        ':adultes' => $saisie['adultes'],
+        ':enfants' => $saisie['enfants'],
+        ':net' => $montants['net'],
+        ':taxe' => $montants['taxe'],
+        ':verse' => $montants['acompte'],
+        ':cree_le' => $jour,
+    ]);
+
+    return (int) $db->lastInsertId();
+}
+
+/**
+ * R15 : exécute les contrôles, le calcul et l'insertion dans une transaction
+ * démarrée par BEGIN IMMEDIATE, terminée par COMMIT ou ROLLBACK dans tous les cas.
+ */
+function reserverAvecVerrou(PDO $db, array $saisie, string $jour): array
+{
+    $db->exec('BEGIN IMMEDIATE');
+
+    try {
+        $bungalow = null;
+        $erreurs = verifierDemandeReservation($db, $saisie, $jour, $bungalow);
+
+        if (!empty($erreurs) || $bungalow === null) {
+            $db->exec('ROLLBACK');
+            return [
+                'ok' => false,
+                'erreurs' => $erreurs,
+            ];
+        }
+
+        $montants = calculerMontantsReservation($db, $bungalow, $saisie, $jour);
+        $id = insererReservationConfirmee($db, $bungalow, $saisie, $montants, $jour);
+        $db->exec('COMMIT');
+
+        return [
+            'ok' => true,
+            'erreurs' => [],
+            'id' => $id,
+            'devis' => $montants,
+        ];
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->exec('ROLLBACK');
+        }
+        throw $e;
+    }
+}
+
+function traiterReservation(): void
+{
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    $db = Base::ouvrir();
+    $db->exec('PRAGMA busy_timeout = 5000');
+
+    $res = reserverAvecVerrou($db, $saisie, $jour);
+
+    if (!$res['ok']) {
+        page([
+            'saisie' => $saisie,
+            'resultat' => [
+                'erreurs' => $res['erreurs'],
+                'lignes' => [],
+                'detail' => [],
+                'reservable' => false,
+            ],
+            'message' => [
+                'type' => 'erreur',
+                'texte' => 'Réservation refusée.',
+            ],
+        ]);
+        return;
+    }
+
+    $d = $res['devis'];
+
+    page([
+        'saisie' => $saisie,
+        'resultat' => [
+            'erreurs' => [],
+            'lignes' => construireLignesDevis($d, $res['id']),
+            'detail' => construireDetailNuits($d['calcul']),
+            'reservable' => true,
+        ],
+        'message' => [
+            'type' => 'ok',
+            'texte' => "Réservation #{$res['id']} enregistrée.",
+        ],
+    ]);
+}
+
+
+
+
 Flight::route('POST /devis', 'traiterDevis');
 
+Flight::route('POST /reserver', 'traiterReservation');
+
+Flight::start();
 function traiterAnnulation(string $id): void
 {
     $jour = jourDuFormulaire();

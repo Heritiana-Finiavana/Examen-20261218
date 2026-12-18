@@ -62,6 +62,21 @@ Arrivée le 15 juillet 2027 (haute saison, 150 %) : seuils doublés. À 13 jours
   - La pénalité retenue (penalite) et/ou le remboursement effectué (remboursement).
   - La date d'annulation (annulee_le) — ou le montant de l'acompte initialement versé (verse) et l'historique de la réservation (client, dates prévues, montant net).
 
+**Question 7.** Entre « vérifier la disponibilité » et « insérer », deux clients peuvent se croiser. Dessinez la séquence d'événements qui produit une double réservation, puis expliquez en quoi `BEGIN IMMEDIATE` l'empêche.
+
+ Séquence de double réservation (sans verrou)
+
+1. Client A vérifie la disponibilité et voit le créneau **libre**.
+2. Client B vérifie la disponibilité avant l'`INSERT` de A et voit aussi le créneau **libre**.
+3. Client A insère sa réservation (`CONFIRMEE`) et valide (`COMMIT`).
+4. Client B insère à son tour et valide (`COMMIT`) → **double réservation**.
+
+ Comment `BEGIN IMMEDIATE` l'empêche
+
+* SQLite acquiert le verrou d'écriture **dès le début de la transaction** (et non au moment de l'`INSERT`), avec `PRAGMA busy_timeout` pour gérer l'attente.
+* Tant que la première transaction n'est pas terminée (`COMMIT` ou `ROLLBACK`), la connexion concurrente est bloquée ou rejetée (`database is locked`).
+* Une fois le `COMMIT` effectué, la vérification suivante voit la réservation déjà enregistrée, fait un `ROLLBACK` et **refuse** la seconde réservation.
+
 ## Bogue le plus instructif
 
 Cinq lignes : le symptôme, la cause, la correction.
