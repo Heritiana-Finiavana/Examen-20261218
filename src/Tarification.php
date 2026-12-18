@@ -45,16 +45,43 @@ final class Tarification
     }
 
     public static function pourcentageFidelite(int $sejoursTermines, bool $aHauteSaison): int
-{
-    if ($aHauteSaison) {
+    {
+        if ($aHauteSaison) {
+            return 0;
+        }
+        if ($sejoursTermines >= 5) {
+            return 8;
+        }
+        if ($sejoursTermines >= 2) {
+            return 5;
+        }
         return 0;
     }
-    if ($sejoursTermines >= 5) {
-        return 8;
+
+    public static function calculerRemise(int $sousTotal, int $nbNuits, int $sejoursTermines, bool $aHauteSaison): array
+    {
+
+        $pctDuree = self::pourcentageLongueDuree($nbNuits);
+        $pctFidelite = self::pourcentageFidelite($sejoursTermines, $aHauteSaison);
+
+        if ($pctDuree === 0 && $pctFidelite === 0) {
+            return ['type' => 'aucune', 'pct' => 0, 'montant' => 0];
+        }
+
+        if ($pctDuree >= $pctFidelite) {
+            $pct = $pctDuree;
+            $type = "longue duree {$pct} %";
+        } else {
+            $pct = $pctFidelite;
+            $type = "fidelite {$pct} %";
+        }
+
+        $total = intdiv($sousTotal * $pct + 50, 100);
+
+        return [
+            'type' => $type,
+            'pct' => $pct,
+            'montant' => $total
+        ];
     }
-    if ($sejoursTermines >= 2) {
-        return 5;
-    }
-    return 0;
-}
 }
