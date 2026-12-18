@@ -89,4 +89,36 @@ class Tarification
 
         return null;
     }
+
+    public static function calculerNuits(int $tarifBase, string $arrivee, string $depart): array
+    {
+        $detail = [];
+        $sousTotal = 0;
+        $contientHauteSaison = false;
+
+        foreach (Dates::nuits($arrivee, $depart) as $nuit) {
+            $saison = self::saison($nuit);
+            $weekEnd = self::estWeekEnd($nuit);
+            $prix = self::prixNuit($tarifBase, $nuit);
+
+            if ($saison === 'haute') {
+                $contientHauteSaison = true;
+            }
+
+            $detail[] = [
+                'date'     => $nuit,
+                'saison'   => $saison,
+                'week_end' => $weekEnd,
+                'prix'     => $prix,
+            ];
+
+            $sousTotal += $prix;
+        }
+
+        return [
+            'nuits'                 => $detail,
+            'sous_total'            => $sousTotal,
+            'contient_haute_saison' => $contientHauteSaison,
+        ];
+    }
 }
