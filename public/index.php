@@ -6,6 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 Flight::set('flight.handle_errors', false);
 
+use Bungalows\Annulation;
 use Bungalows\Base;
 use Bungalows\Disponibilite;
 use Bungalows\Tarification;
@@ -191,5 +192,23 @@ function traiterDevis(): void
 }
 
 Flight::route('POST /devis', 'traiterDevis');
+
+function traiterAnnulation(string $id): void
+{
+    $jour = jourDuFormulaire();
+    $db = Base::ouvrir();
+
+    $resultat = Annulation::annulerReservation($db, (int) $id, $jour);
+
+    page([
+        'message' => [
+            'type'  => $resultat['ok'] ? 'ok' : 'erreur',
+            'texte' => $resultat['message'],
+        ],
+    ]);
+}
+
+Flight::route('POST /annuler/@id', 'traiterAnnulation');
+
 
 Flight::start();
